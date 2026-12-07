@@ -282,7 +282,7 @@ notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audit
 [[exemptions.core-foundation]]
 version = "0.10.1"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike B, feature webtransport): macOS bindings beneath security-framework, beneath rustls-native-certs (wtransport; the listener never loads native roots); servo. Not covered by the imported audits at this version."
+notes = "Locked as part of Tauri's desktop back end (macOS bindings beneath tao and its core-graphics 0.25 and core-graphics-types 0.2), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
 
 [[exemptions.core-graphics]]
 version = "0.25.0"
@@ -795,9 +795,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.inout]]
-version = "0.2.5"
+version = "0.2.6"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): in-place buffer types beneath aead and cipher; RustCrypto; 0.2.5 read in the weekly refresh of 2026-11-02 (its diff from 0.2.4: into_padded_blocks returns PadError, where it had a debug assertion, when a Padding implementation breaks the buffer's invariants). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): in-place buffer types beneath aead and cipher; RustCrypto; 0.2.5 read in the weekly refresh of 2026-11-02 (its diff from 0.2.4: into_padded_blocks returns PadError, where it had a debug assertion, when a Padding implementation breaks the buffer's invariants), and 0.2.6 read alongside the RUSTSEC-2026-0649 and RUSTSEC-2026-0650 fix of 2026-12-07, for a fix of its own (its diff from 0.2.5: InOutBufReserved::split_reserved builds its body and tail from the buffer's own raw pointers instead of pointers taken through get_in and get_out, and into_padded_blocks keeps the buffer's input pointer instead of one taken from the padded blocks, which fixes a Stacked and Tree Borrows violation, GHSA-2943-gp7x-qg39, with regression tests; nothing else changes in the code). Not covered by the imported audits at this version."
 
 [[exemptions.ipnet]]
 version = "2.5.0"
@@ -812,7 +812,7 @@ notes = "Phase 0 exemption (licketysync-keys): build-time only, a dependency of 
 [[exemptions.itoa]]
 version = "1.0.18"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): dev-only via serde_json; dtolnay. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (the phone shell's Tauri, spike C): integer formatting beneath serde_json, http, hyper and cssparser, all beneath Tauri: runtime on the phones (hyper only there, beneath reqwest), and build-time beneath tauri-build and tauri-codegen; dtolnay. Not covered by the imported audits at this version."
 
 [[exemptions.javascriptcore-rs]]
 version = "1.1.2"
@@ -997,7 +997,7 @@ notes = "Phase 0 exemption (licketysync-net, spike A): a proc macro beneath base
 [[exemptions.memchr]]
 version = "2.8.3"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): byte search beneath nom (x509-parser), futures-util and sysinfo (licketysync-net), and serde_json in tests; BurntSushi. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): byte search beneath nom (x509-parser), futures-util and sysinfo (licketysync-net; sysinfo not on iOS), and on Tauri's side beneath serde_json, tauri-utils, regex with its aho-corasick and regex-automata, plist's quick-xml and, on Android, jni's combine (runtime on the phones; build-time beneath tauri-build and tauri-codegen), and embed-resource (build-time only, beneath tauri-winres, beneath tauri-build); beneath glib too, in Tauri's Linux desktop back end, which is never built (winnow's optional dependency on it is never turned on); BurntSushi. Not covered by the imported audits at this version."
 
 [[exemptions.memoffset]]
 version = "0.9.1"
@@ -1357,7 +1357,7 @@ notes = "Phase 0 exemption (licketysync-net, spike A): the QUIC state machine be
 [[exemptions.r-efi]]
 version = "5.3.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike B, feature webtransport): UEFI bindings beneath getrandom 0.3 on UEFI targets only; never built for the project's targets. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (the phone shell's Tauri, spike C): UEFI bindings beneath getrandom 0.3.4, which tauri and tauri-utils use (UEFI targets with getrandom's efi_rng backend only; never built here). Not covered by the imported audits at this version."
 
 [[exemptions.r-efi]]
 version = "6.0.0"
@@ -1497,7 +1497,7 @@ notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audit
 [[exemptions.serde]]
 version = "1.0.229"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): beneath multiaddr (licketysync-net) and serde_json in tests; dtolnay, whom the Mozilla set trusts. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath multiaddr (licketysync-net), the phone shell's own status reply, and Tauri's crates (tauri, tauri-runtime, tauri-utils, serialize-to-javascript, url and others): runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay, whom the Mozilla set trusts. Not covered by the imported audits at this version."
 
 [[exemptions.serde-untagged]]
 version = "0.1.9"
@@ -1507,7 +1507,7 @@ notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audit
 [[exemptions.serde_core]]
 version = "1.0.229"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): beneath serde, pem and time (licketysync-net) and serde_json in tests; dtolnay. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath serde (see its exemption), and beneath serde_json, serde_with, semver, toml, uuid and others on Tauri's side: runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay. Not covered by the imported audits at this version."
 
 [[exemptions.serde_derive]]
 version = "1.0.229"
@@ -1520,9 +1520,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.serde_json]]
-version = "1.0.154"
+version = "1.0.157"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): dev-only: reading and writing the committed test vectors; dtolnay. Not covered by the imported audits at this version."
+notes = "On the IPC path between the page and the shell (Tauri parses the page's invoke messages with it, with the raw_value feature that tauri and serialize-to-javascript turn on): runtime on the phones, beneath Tauri; build-time beneath tauri-build and tauri-codegen; and a dev-dependency, with which the app's tests read its config files and core's device test vector; dtolnay; 1.0.157 read in the RUSTSEC-2026-0649 and RUSTSEC-2026-0650 fix of 2026-12-07 (its diff from 1.0.154: the fixes, raw_value only: a RawValue made from a string, as one deserialized from a Map's or another deserializer's string is, must now be one JSON value with no leading or trailing whitespace, checked by a new non-recursive ignore_raw_value that also refuses a nested RawValue key (two new error codes), so that RawValue keys nested in strings can no longer take a Value parse past the depth limit; to_raw_value's output is checked too, while the NULL, TRUE and FALSE constants, to_owned, RawValue::from_string (whose parse has already run the check) and the unsafe RawValue::from_string_unchecked (whose caller vouches for its input) skip the check (the two transmutes, unchanged, are renamed from_already_validated_*); the map-key bool deserializer peeks at a key's first byte instead of consuming it before reading the key as a string, so a from_str key that starts with a multibyte character no longer yields a str that is not UTF-8 in the error (issue 1364); Value's Display gathers writes in a 128-byte buffer before the Formatter, its one from_utf8_unchecked now over whole writes only; an unreachable fallback removed from ignore_value; with arbitrary_precision only, a Number visits as f64 only when zmij formats it to the same text, and Number::from_string_unchecked moves to a hidden NumberTestingExt trait; build.rs now also writes private.rs, a hidden module re-exporting the crate's private module that lib.rs includes, and private_test.rs for the tests; no new unsafe code or dependency; not code: tests and the trybuild dev-dependency). Not covered by the imported audits at this version."
 
 [[exemptions.serde_repr]]
 version = "0.1.21"
@@ -1902,7 +1902,7 @@ notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Window
 [[exemptions.version_check]]
 version = "0.9.5"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike B, feature webtransport): build-time only: rustc version detection in generic-array's build script; SergioBenitez. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (the phone shell's Tauri, spike C): build-time only: rustc version detection in the build scripts of generic-array 0.14.7 (see its exemption) on every target and of cookie 0.18.3 (beneath Tauri) for the phones, and of proc-macro-error and proc-macro-error-attr 1.0.4, beneath Tauri's Linux desktop back end (glib-macros, gtk3-macros), which is never built; SergioBenitez. Not covered by the imported audits at this version."
 
 [[exemptions.vswhom]]
 version = "0.1.0"
@@ -2262,4 +2262,4 @@ notes = "Locked only, as flate2's optional back end, which no enabled feature tu
 [[exemptions.zmij]]
 version = "1.0.23"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): dev-only via serde_json; dtolnay. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (the phone shell's Tauri, spike C): float formatting beneath serde_json only: runtime on the phones, beneath Tauri, and build-time beneath tauri-build and tauri-codegen; dtolnay. Not covered by the imported audits at this version."
