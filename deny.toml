@@ -25,6 +25,12 @@ version = 2
 # checkout there would block).
 db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
+# Every crate in the graph, not only the app's direct dependencies (the default
+# for unsound advisories, and for unmaintained ones since cargo-deny 0.22): an
+# unmaintained or unsound crate deep in the graph is still ours to know about
+# (TM-8).
+unmaintained = "all"
+unsound = "all"
 # The same list as .cargo/audit.toml's, for cargo-audit, but chrono's
 # RUSTSEC-2026-0543, which is in .cargo/audit.toml only: chrono is locked but
 # never built (ci/check-chrono.sh says why, and fails if it ever is), so
@@ -105,7 +111,7 @@ deny = [
   { crate = "universal-hash", wrappers = ["poly1305", "polyval"], reason = "reached only through chacha20poly1305, and ghash in Tauri's AES-GCM" },
   { crate = "ctutils", wrappers = ["universal-hash", "digest"], reason = "constant-time comparison inside the MAC crates only" },
   { crate = "cmov", wrappers = ["ctutils"], reason = "reached only through ctutils" },
-  { crate = "cipher", wrappers = ["chacha20", "chacha20poly1305", "aes", "aes-gcm", "ctr"], reason = "reached only through chacha20poly1305, and Tauri's AES-GCM" },
+  { crate = "cipher", wrappers = ["chacha20", "chacha20poly1305", "aes", "aes-gcm", "ctr"], reason = "reached only through chacha20poly1305 and the chunker's aes, and Tauri's AES-GCM" },
   { crate = "aead", wrappers = ["chacha20poly1305", "aes-gcm"], reason = "reached only through chacha20poly1305, and Tauri's AES-GCM" },
   { crate = "bitcoin_hashes", wrappers = ["bip39"], reason = "the words' checksum SHA-256, inside bip39 only" },
   # The libp2p crates' and quinn-proto's own generators (suites.md 3.1);
@@ -132,7 +138,9 @@ deny = [
   # never the network or the disk, and does not authenticate the command name:
   # the capability's command list is the boundary (suites.md 3.1, Tauri's row).
   { crate = "aes-gcm", wrappers = ["tauri-utils"], reason = "the isolation pattern's message encryption inside tauri-utils only" },
-  { crate = "aes", wrappers = ["aes-gcm"], reason = "beneath Tauri's AES-GCM only" },
+  # AES-128 as the chunker's PRF, in licketysync-keys only (suites.md 2.7 and
+  # 3.1).
+  { crate = "aes", wrappers = ["licketysync-keys", "aes-gcm"], reason = "the chunker's AES-128 in licketysync-keys only; beneath Tauri's AES-GCM" },
   { crate = "ctr", wrappers = ["aes-gcm"], reason = "beneath Tauri's AES-GCM only" },
   { crate = "ghash", wrappers = ["aes-gcm"], reason = "beneath Tauri's AES-GCM only" },
   { crate = "polyval", wrappers = ["ghash"], reason = "beneath Tauri's AES-GCM only" },

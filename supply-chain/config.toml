@@ -34,6 +34,11 @@ version = "0.8.4"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (the phone shell's Tauri, spike C): AES beneath aes-gcm 0.10.3, tauri-utils' AES-256-GCM for the isolation pattern (suites.md 3.1's tauri row); RustCrypto. Not covered by the imported audits at this version."
 
+[[exemptions.aes]]
+version = "0.9.4"
+criteria = "safe-to-deploy"
+notes = "Phase 1 exemption (licketysync-keys): AES-128 block encryption, the keyed chunker's PRF (suites.md 2.7 and 3.1; deny.toml wrapper licketysync-keys); RustCrypto, whose README names an NCC Group audit of an earlier version. Its unsafe code is the AES-NI, VAES and ARMv8 backends' intrinsics. Not covered by the imported audits at this version."
+
 [[exemptions.aes-gcm]]
 version = "0.10.3"
 criteria = "safe-to-deploy"
@@ -247,7 +252,7 @@ notes = "Locked as serde_with's optional dependency, beneath tauri-utils, and ne
 [[exemptions.cipher]]
 version = "0.5.2"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): cipher traits beneath chacha20 and chacha20poly1305 (deny.toml wrapper); RustCrypto. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): cipher traits beneath chacha20, chacha20poly1305 and the chunker's aes 0.9.4 (deny.toml wrapper); RustCrypto. Not covered by the imported audits at this version."
 
 [[exemptions.cmake]]
 version = "0.1.58"
@@ -298,6 +303,11 @@ notes = "Locked as part of Tauri's desktop back end (macOS bindings beneath tao 
 version = "0.25.0"
 criteria = "safe-to-deploy"
 notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
+
+[[exemptions.cpubits]]
+version = "0.1.1"
+criteria = "safe-to-deploy"
+notes = "Phase 1 exemption (licketysync-keys): a macro that selects code by the target's word size, beneath aes 0.9.4's software backend; no unsafe code; RustCrypto. Not covered by the imported audits at this version."
 
 [[exemptions.cpufeatures]]
 version = "0.2.17"
@@ -976,11 +986,6 @@ notes = "Phase 0 exemption (licketysync-net, spike A): the QUIC transport (suite
 
 [[exemptions.libp2p-swarm]]
 version = "0.48.0"
-criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): the libp2p transport stack (rust-libp2p, libp2p/rust-libp2p, the project's own crate). Not covered by the imported audits at this version."
-
-[[exemptions.libp2p-swarm-derive]]
-version = "0.36.0"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): the libp2p transport stack (rust-libp2p, libp2p/rust-libp2p, the project's own crate). Not covered by the imported audits at this version."
 
@@ -1707,7 +1712,7 @@ notes = "Phase 0 exemption (licketysync-keys): build-time only, proc-macro parsi
 [[exemptions.syn]]
 version = "3.0.10"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, proc-macro parsing (libp2p-swarm-derive, thiserror-impl, tokio-macros, futures-macro, displaydoc and pin-project-internal; on Tauri's side cssparser-macros, darling, serde_with_macros, serde_repr, jiff-static and others; serde_derive 1.0.228 uses syn 2 instead); dtolnay. 3.0.10 read in the weekly refresh of 2026-12-09 (its diff from 3.0.9: the printer's precedence fix-up no longer rescans the right-hand side of binary, range, cast and let expressions whose callers already know it would not consume, which avoids repeated scans of deeply nested expressions; the same results otherwise; no unsafe code; not code: tests, including 64-deep nesting cases, and the test comparison against rustc's AST). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, proc-macro parsing (thiserror-impl, tokio-macros, futures-macro, displaydoc and pin-project-internal; on Tauri's side cssparser-macros, darling, serde_with_macros, serde_repr, jiff-static and others; serde_derive 1.0.228 uses syn 2 instead); dtolnay. 3.0.10 read in the weekly refresh of 2026-12-09 (its diff from 3.0.9: the printer's precedence fix-up no longer rescans the right-hand side of binary, range, cast and let expressions whose callers already know it would not consume, which avoids repeated scans of deeply nested expressions; the same results otherwise; no unsafe code; not code: tests, including 64-deep nesting cases, and the test comparison against rustc's AST). Not covered by the imported audits at this version."
 
 [[exemptions.synstructure]]
 version = "0.14.0"

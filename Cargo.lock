@@ -40,13 +40,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "aes"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
+dependencies = [
+ "cipher 0.5.2",
+ "cpubits",
+ "cpufeatures 0.3.1",
+ "zeroize",
+]
+
+[[package]]
 name = "aes-gcm"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "831010a0f742e1209b3bcea8fab6a8e149051ba6099432c8cb2cc117dec3ead1"
 dependencies = [
  "aead 0.5.2",
- "aes",
+ "aes 0.8.4",
  "cipher 0.4.4",
  "ctr",
  "ghash",
@@ -665,6 +677,12 @@ dependencies = [
  "core-foundation 0.10.1",
  "libc",
 ]
+
+[[package]]
+name = "cpubits"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae"
 
 [[package]]
 name = "cpufeatures"
@@ -2376,7 +2394,6 @@ dependencies = [
  "hashlink",
  "libp2p-core",
  "libp2p-identity",
- "libp2p-swarm-derive",
  "multistream-select",
  "rand",
  "smallvec",
@@ -2384,17 +2401,6 @@ dependencies = [
  "tracing",
  "wasm-bindgen-futures",
  "web-time",
-]
-
-[[package]]
-name = "libp2p-swarm-derive"
-version = "0.36.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fbfd25141698cdf6878f26a839f28caa54a7906fbb3e6d0988b9eeb34dea3103"
-dependencies = [
- "heck 0.5.0",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -2457,7 +2463,7 @@ dependencies = [
 [[package]]
 name = "licketysync-engine"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=6beadae98da55b8e055bd4e575ed69b373ee9102#6beadae98da55b8e055bd4e575ed69b373ee9102"
+source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
 dependencies = [
  "licketysync-index",
  "licketysync-keys",
@@ -2467,7 +2473,7 @@ dependencies = [
 [[package]]
 name = "licketysync-index"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=6beadae98da55b8e055bd4e575ed69b373ee9102#6beadae98da55b8e055bd4e575ed69b373ee9102"
+source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
 dependencies = [
  "licketysync-keys",
  "licketysync-protocol",
@@ -2476,8 +2482,9 @@ dependencies = [
 [[package]]
 name = "licketysync-keys"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=6beadae98da55b8e055bd4e575ed69b373ee9102#6beadae98da55b8e055bd4e575ed69b373ee9102"
+source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
 dependencies = [
+ "aes 0.9.4",
  "base64 0.23.1",
  "bech32",
  "bip39",
@@ -2508,7 +2515,7 @@ dependencies = [
 [[package]]
 name = "licketysync-net"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=6beadae98da55b8e055bd4e575ed69b373ee9102#6beadae98da55b8e055bd4e575ed69b373ee9102"
+source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
 dependencies = [
  "futures",
  "idna_adapter",
@@ -2530,7 +2537,7 @@ dependencies = [
 [[package]]
 name = "licketysync-protocol"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=6beadae98da55b8e055bd4e575ed69b373ee9102#6beadae98da55b8e055bd4e575ed69b373ee9102"
+source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
 dependencies = [
  "licketysync-keys",
  "prost",
