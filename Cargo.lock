@@ -2439,19 +2439,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "libp2p-yamux"
-version = "0.48.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "308e4033fd1ac9312c827405d3bf568ae335a7d8248071dc7c75c8c0b64977f9"
-dependencies = [
- "futures",
- "libp2p-core",
- "thiserror 2.0.21",
- "tracing",
- "yamux",
-]
-
-[[package]]
 name = "libredox"
 version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2463,7 +2450,7 @@ dependencies = [
 [[package]]
 name = "licketysync-engine"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
+source = "git+https://github.com/licketysync/core?rev=0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74#0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74"
 dependencies = [
  "licketysync-index",
  "licketysync-keys",
@@ -2473,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "licketysync-index"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
+source = "git+https://github.com/licketysync/core?rev=0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74#0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74"
 dependencies = [
  "licketysync-keys",
  "licketysync-protocol",
@@ -2482,7 +2469,7 @@ dependencies = [
 [[package]]
 name = "licketysync-keys"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
+source = "git+https://github.com/licketysync/core?rev=0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74#0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
@@ -2515,7 +2502,7 @@ dependencies = [
 [[package]]
 name = "licketysync-net"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
+source = "git+https://github.com/licketysync/core?rev=0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74#0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74"
 dependencies = [
  "futures",
  "idna_adapter",
@@ -2527,17 +2514,17 @@ dependencies = [
  "libp2p-swarm",
  "libp2p-tcp",
  "libp2p-tls",
- "libp2p-yamux",
  "licketysync-engine",
  "licketysync-keys",
  "licketysync-protocol",
  "rustls",
+ "yamux",
 ]
 
 [[package]]
 name = "licketysync-protocol"
 version = "0.0.1"
-source = "git+https://github.com/licketysync/core?rev=21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd#21cdad4f319adab2f2f8c8ac999f8ebacb46bcbd"
+source = "git+https://github.com/licketysync/core?rev=0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74#0a026aea90fe3e17f8ccd16b845f0adf5dbe7a74"
 dependencies = [
  "licketysync-keys",
  "prost",
