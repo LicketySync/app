@@ -49,7 +49,7 @@ jobs:
         with:
           workspaces: app
           cache-workspace-crates: false
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-udeps@${{ env.CARGO_UDEPS }}
           fallback: none
@@ -79,7 +79,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: ${{ env.RUST_STABLE }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-deny@${{ env.CARGO_DENY }},cargo-audit@${{ env.CARGO_AUDIT }},cargo-machete@${{ env.CARGO_MACHETE }},typos@${{ env.TYPOS }}
           fallback: none
