@@ -5,6 +5,7 @@ what changed and why.
 
 ## Unreleased
 
+- CI: until 1.0, CI on `main` runs once a day instead of on every push, since many pushes a day would each start the whole set of jobs: `checks.yml` at 06:13 UTC, `android.yml` at 06:37 and `ios.yml` at 07:11, each also by hand. Pull requests still run the checks and the Android build, but not the iOS one, whose macOS runners are few. The cost: a break that only CI finds can sit on `main` for up to a day, and one in the iOS build shows only after a pull request is merged. A `REDUCED-CI` comment in each workflow says what to restore before 1.0.
 - Dependencies and pins: the weekly refresh of 2026-12-24: every pin at its newest release published before 2026-12-17, as in core's; what is held back or left is listed. `CORE_REV` does not move.
   - `rustls` 0.23.47 to 0.23.49, by its default order of key-exchange groups, now offers secp384r1 second, before X25519, and a server takes a post-quantum group whenever the dialer lists one, whatever the dialer's order. The core crates at `CORE_REV` were tested with 0.23.47; core's tests of 0.23.49 came with its own refresh (core `d5b83a6`).
   - `block-buffer` 0.12.2 fixes GHSA-5pq6-3fh2-3h7f (low): `get_pos` could be called from outside the crate on an uninitialised block. `cookie` 0.18.4 no longer lets a path or domain that is set add cookie attributes, nor a name count as `__Host-` or `__Secure-` that only decoding or trimming made so.

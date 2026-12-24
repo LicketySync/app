@@ -1,4 +1,4 @@
-# The app's checks, on every push to main and every pull request: gate.sh's
+# The app's checks, once a day on main and on every pull request: gate.sh's
 # steps but clippy for Android and the merged manifest, which android.yml
 # runs beside the APKs.
 #
@@ -12,16 +12,21 @@
 # Semgrep rules run from cargo's checkout of it (ci/core-dir.sh).
 name: checks
 
+# REDUCED-CI: CI runs daily until 1.0. Restore the push trigger (branches:
+# [main]) before 1.0, as the release checklist in the project plan says.
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "13 6 * * *"
+  workflow_dispatch:
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
+  # The event too, so that a run by hand and the daily one never supersede each
+  # other.
+  group: checks-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

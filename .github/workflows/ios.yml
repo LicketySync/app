@@ -1,5 +1,5 @@
-# The iOS shell, on every push to main and every pull request:
-# an unsigned debug build for the iOS simulator (Apple silicon), uploaded as
+# The iOS shell, once a day on main, not on pull requests (macOS runners are
+# few): an unsigned debug build for the iOS simulator (Apple silicon), uploaded as
 # an artifact with the generated project's entitlements and Info.plist printed
 # beside it; then, not blocking, the app opened in a simulator and a
 # screenshot uploaded. The Xcode project is generated here, by the Tauri
@@ -18,16 +18,21 @@
 # Homebrew neither updates itself nor sends analytics.
 name: ios
 
+# REDUCED-CI: CI runs daily until 1.0. Restore the push trigger (branches:
+# [main]) and pull_request before 1.0, as the release checklist in the project
+# plan says.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    - cron: "11 7 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # The event too, so that a run by hand and the daily one never supersede each
+  # other.
+  group: ios-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

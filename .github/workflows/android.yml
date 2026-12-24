@@ -1,4 +1,4 @@
-# The Android shell, on every push to main and every pull
+# The Android shell, once a day on main and on every pull
 # request: clippy for Android, the x86_64 and aarch64 debug APKs (debug-signed
 # only), each APK's merged manifest (ci/check-manifest.sh), and the x86_64 one
 # on an emulator of the pinned API level, where ci/emulator-check.sh checks
@@ -18,16 +18,21 @@
 # install the emulator and its system image.
 name: android
 
+# REDUCED-CI: CI runs daily until 1.0. Restore the push trigger (branches:
+# [main]) before 1.0, as the release checklist in the project plan says.
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  # The event too, so that a run by hand and the daily one never supersede each
+  # other.
+  group: android-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

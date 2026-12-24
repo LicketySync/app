@@ -1,7 +1,7 @@
 # cargo-deny policy: core's (core/deny.toml) for the crates the app's graph
 # shares with core, and what the app adds: Tauri's cryptography, wrapped like
 # the rest, and the crates no shell may use. `cargo deny check` runs in the
-# gate and on every push.
+# gate and in CI.
 
 [graph]
 all-features = true
