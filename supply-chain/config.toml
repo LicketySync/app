@@ -95,19 +95,19 @@ criteria = "safe-to-deploy"
 notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
 
 [[exemptions.autocfg]]
-version = "1.5.1"
+version = "1.5.2"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, the build scripts of num-traits (beneath proptest and der-parser's num-bigint) and async-io; cuviper. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, the build scripts of num-traits (beneath proptest and der-parser's num-bigint) and async-io; cuviper. 1.5.2 read for core's weekly refresh of 2026-12-24 (its diff from 1.5.1: only the version, tests and documents change). Not covered by the imported audits at this version."
 
 [[exemptions.aws-lc-rs]]
-version = "1.19.0"
+version = "1.20.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): rustls's crypto provider (suites.md 3.1; deny.toml wrappers rustls, rustls-webpki, quinn-proto), never called directly; aws/aws-lc-rs. AWS-LC's FIPS build is FIPS 140-3 validated, this build is not the FIPS one. 1.19.0 read in the weekly refresh of 2026-12-09 (its diff from 1.18.2: aws-lc-sys 0.47.0 in place of 0.46.0, with the links key moved to match; AES CFB8, CFB1 and OFB modes for the block and streaming cipher APIs, through new unsafe calls to AWS-LC's AES_cfb8_encrypt, AES_cfb1_encrypt (in chunks, so that its bit count cannot overflow), AES_ofb128_encrypt and the EVP_aes_*_cfb8, _cfb1 and _ofb ciphers; AES and DES ECB given a context of the wrong kind return Unspecified where they panicked; a configurable RSA-PSS salt length, whose default stays the digest length; Clone derived for the RSA, ECDSA, Ed25519 and ML-DSA key pairs, sharing the EVP_PKEY by reference count; try_fips_self_test, which calls BORINGSSL_self_test; Keccak-256 behind the unstable feature, which is off here and is now passed on to aws-lc-sys; pointer casts written with cast(); since and note text added to deprecations; no build-script change; not code: tests and a CI script). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): rustls's crypto provider (suites.md 3.1; deny.toml wrappers rustls, rustls-webpki, quinn-proto), never called directly; aws/aws-lc-rs. AWS-LC's FIPS build is FIPS 140-3 validated, this build is not the FIPS one. 1.20.0 read for core's weekly refresh of 2026-12-24 (its diff from 1.19.0: AES key schedules and HMAC contexts live on the heap and are wiped in place, HKDF salts, secrets and derived key bytes are wiped, and the schedules of AES-128 and AES-192 keys are fully initialised; Block holds a byte array where it used transmutes; RSA verification sets the padding and MGF1 digest explicitly, so an id-RSASSA-PSS key no longer verifies PKCS#1 v1.5 algorithms, and RSA keys from components pass RSA_check_key; new unsafe is FFI calls into AWS-LC, for those, an SSH KDF, an appending seal, the ML-DSA seed and, behind its unstable feature, ML-DSA contexts, with a Vec::set_len in the appending seal and, behind the unstable feature, unsafe impl Send and Sync for PqdsaVerifier; aws-lc-sys 0.48.0). Not covered by the imported audits at this version."
 
 [[exemptions.aws-lc-sys]]
-version = "0.47.0"
+version = "0.48.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): AWS-LC itself, C and assembly built by its build script with the system C compiler and prebuilt NASM objects on Windows (suites.md 3.1; deny.toml wrapper aws-lc-rs); aws/aws-lc-rs. 0.47.0 read in the weekly refresh of 2026-12-09 (its diff from 0.46.0: the vendored C and assembly are the upstream AWS-LC 5.12.0 release (from 5.11.0; upstream commit cd481c207e38), and the generated bindings and symbol-prefix headers follow it, with the prefix and links key moved to aws_lc_0_47_0; the build script's source lists add s2n-bignum's ML-DSA assembly on aarch64 and x86_64 and its AES-XTS assembly on aarch64; its cc builds now clone one template cc::Build, so the compiler is identified once; a new unstable feature raises the minimum system AWS-LC to 5.7.0, while the default minimum drops to 4.2.0 to admit the FIPS 4.x LTS branch (the system-library path only, not used here); the prebuilt NASM objects for Windows are rebuilt; not code: README). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): AWS-LC itself, C and assembly built by its build script with the system C compiler and prebuilt NASM objects on Windows (suites.md 3.1; deny.toml wrapper aws-lc-rs); aws/aws-lc-rs. 0.48.0 moved without its diff being read, here or in core, in the weekly refresh of 2026-12-24 (about 264 000 lines, AWS-LC 5.12.0 to 5.16.0; the prebuilt Windows NASM objects are replaced too, and not built here; the build dependency fs_extra is gone). Not covered by the imported audits at this version."
 
 [[exemptions.base-x]]
 version = "0.2.11"
@@ -155,9 +155,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): the approved hash (suites.md 3.1), called only from licketysync-keys' labels module; the BLAKE3 team's reference implementation. 1.8.9 read in the weekly refresh of 2026-12-09 (its diff from 1.8.7: the x86-64 AVX2 and AVX-512 assembly (Unix, Windows GNU and MSVC) loads 16-byte halves with 128-bit moves where 256-bit and 512-bit moves read past the input, an over-read fix (upstream issue 598), and one AVX-512 routine now returns at once for a count of zero; hash_many asserts that its length is a non-zero multiple of the block length; Hash::to_hex and from_hex use new branch-free nibble conversions, so an invalid-hex error no longer names the byte; the chunk buffer and output block become a 64-byte-aligned wrapper, for speed; constant_time_eq 0.6.2 in place of 0.4.2; the NEON and portable compression code is unchanged; not code: tests (guard-page over-read tests, with libc and windows-sys as new dev-dependencies), CI, README, the C sources' version strings). Not covered by the imported audits at this version."
 
 [[exemptions.block-buffer]]
-version = "0.12.1"
+version = "0.12.2"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): block buffering beneath the RustCrypto hashes; RustCrypto. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): block buffering beneath the RustCrypto hashes; RustCrypto. 0.12.2 read for core's weekly refresh of 2026-12-24 (its diff from 0.12.1: the fix for GHSA-5pq6-3fh2-3h7f: get_pos, callable from outside the crate on an uninitialised block, is an unsafe fn). Not covered by the imported audits at this version."
 
 [[exemptions.bs58]]
 version = "0.5.0"
@@ -210,9 +210,9 @@ criteria = "safe-to-deploy"
 notes = "Build-time only (beneath a build script or proc macro, Tauri's build step above all) or a host test dependency: not in the shipped app. Not covered by the imported audits at this version."
 
 [[exemptions.cc]]
-version = "1.12.0"
+version = "1.14.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): build-time only, the build scripts of blake3 and aws-lc-sys (directly and through cmake), and beneath embed-resource in tauri-build; rust-lang. 1.12.0 read in the weekly refresh of 2026-12-09 (its diff from 1.10.0: CPPFLAGS passed to C and C++ compiles before CFLAGS or CXXFLAGS; new remap_source_path (-fdebug-prefix-map and -fmacro-prefix-map) and reproducible_codeview options for clang-cl, both off unless called; -march=x86-64 passed to GCC on x86_64 when rustc's target CPU is the default, read from -Ctarget-cpu in inherited rustflags; -fno-ipa-icf-variables with GCC under AddressSanitizer; MSVC: .cc sources passed as one -Tp<path> argument, the archiver given names it can look up along LIB, /machine:arm64ec for arm64ec; target parsing for wasm32-none-component; regenerated target tables; find-msvc-tools 0.1.16 required; no unsafe code added; not code: docs, CHANGELOG, tests). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): build-time only, the build scripts of blake3 and aws-lc-sys (directly and through cmake), and beneath embed-resource in tauri-build; rust-lang. 1.14.0 read for core's weekly refresh of 2026-12-24 (its diff from 1.12.0: build_for_host, external include directories and trim-paths roots; RUSTFLAGS inherited only for Cargo's target; MSVC archives through a response file written beside the archive; unwraps replaced by errors; a regenerated target table; no unsafe code change in lib.rs, no build script, nothing reaches the network). Not covered by the imported audits at this version."
 
 [[exemptions.cesu8]]
 version = "1.1.0"
@@ -245,9 +245,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): the approved XChaCha20-Poly1305 (suites.md 3.1), alloc feature only; RustCrypto, NCC Group audit 2020; the XChaCha draft vector passes here. Not covered by the imported audits at this version."
 
 [[exemptions.chrono]]
-version = "0.4.45"
+version = "0.4.46"
 criteria = "safe-to-deploy"
-notes = "Locked as serde_with's optional dependency, beneath tauri-utils, and never built for any target (ci/check-chrono.sh). Not covered by the imported audits at this version."
+notes = "Locked as serde_with's optional dependency, beneath tauri-utils, and never built for any target (ci/check-chrono.sh). 0.4.46 moved without its diff being read in the weekly refresh of 2026-12-24: it is never built. Not covered by the imported audits at this version."
 
 [[exemptions.cipher]]
 version = "0.5.2"
@@ -265,9 +265,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): constant-time conditional moves beneath ctutils; RustCrypto. Not covered by the imported audits at this version."
 
 [[exemptions.combine]]
-version = "4.6.9"
+version = "4.6.10"
 criteria = "safe-to-deploy"
-notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
+notes = "Runtime on the phones, beneath Tauri. 4.6.10 read in the weekly refresh of 2026-12-24 (its diff from 4.6.9: the easy stream module also builds with alloc alone; no change with std; no unsafe code, dependency or build script). Not covered by the imported audits at this version."
 
 [[exemptions.concurrent-queue]]
 version = "2.5.0"
@@ -290,9 +290,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): constant-time comparison beneath blake3; cesarb. 0.6.2 read in the weekly refresh of 2026-12-09 (its diff from 0.4.2, across 0.4.3 (yanked), 0.5.0, 0.6.0 and 0.6.1: a new build script, with rustversion as a new build-dependency, sets the inline_asm_is_stable cfg from the target architecture and compiler version (set for x86, x86_64, arm, aarch64 and riscv, so the asm optimization barrier stays on the phones and the host); it reads only Cargo's target-architecture variable and COUNT_INSTRUCTIONS_TEST, which replaces the count_instructions_test feature; the hidden classic module is removed; aarch64 ILP32 targets use 64-bit words; two asm! templates write their immediates inline instead of as const operands (the same instructions); MSRV lowered to 1.66 and edition 2021; the repository moves to Codeberg; not code: tests, benchmarks, CI). Not covered by the imported audits at this version."
 
 [[exemptions.cookie]]
-version = "0.18.3"
+version = "0.18.4"
 criteria = "safe-to-deploy"
-notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
+notes = "Runtime on the phones, beneath Tauri. 0.18.4 read in the weekly refresh of 2026-12-24 (its diff from 0.18.3: a cookie name that gains a __Host-, __Secure-, __Http- or __Host-Http- prefix only by percent-decoding or by trimming non-ASCII whitespace no longer counts as prefixed; a path or domain that is set is cut at its first semicolon or control character, so it cannot add attributes; an empty Max-Age is ignored; no unsafe code, dependency or build script). Not covered by the imported audits at this version."
 
 [[exemptions.core-foundation]]
 version = "0.10.1"
@@ -313,6 +313,11 @@ notes = "Phase 1 exemption (licketysync-keys): a macro that selects code by the 
 version = "0.2.17"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (the phone shell's Tauri, spike C): CPU feature detection beneath aes 0.8.4, polyval 0.6.2 and sha2 0.10.9, Tauri's RustCrypto 0.10-generation crates, on x86, x86_64 and aarch64; RustCrypto. Not covered by the imported audits at this version."
+
+[[exemptions.cpufeatures]]
+version = "0.3.2"
+criteria = "safe-to-deploy"
+notes = "Phase 0 exemption (licketysync-keys): CPU feature detection beneath the RustCrypto crates and blake3; RustCrypto. 0.3.2 read for core's weekly refresh of 2026-12-24 (its diff from 0.3.1: A new build script runs rustc --print target-features and writes OUT_DIR/feature_cfg.rs, compiled in with include!: one macro_rules that sends the feature names this rustc does not know to run-time detection, no unsafe code. x86 detection is rewritten: it checks the highest CPUID leaf, the vendor's errata and, through XGETBV, that the OS saves the registers; aarch64 on Linux and Android also reads AT_HWCAP2 and refuses the later features on the Exynos 9810; on Apple a failed sysctl reads as absent instead of panicking. The unsafe code is those probes (CPUID, XGETBV, getauxval, sysctlbyname, cpucfg) and, new, Android's __system_property_get, reading ro.arch into a PROP_VALUE_MAX buffer. No I/O at run time and no new dependency). Not covered by the imported audits at this version."
 
 [[exemptions.crc32fast]]
 version = "1.5.6"
@@ -340,9 +345,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): common traits beneath the RustCrypto crates; RustCrypto. Not covered by the imported audits at this version."
 
 [[exemptions.ctor]]
-version = "1.0.14"
+version = "1.0.15"
 criteria = "safe-to-deploy"
-notes = "Runtime on the phones, beneath Tauri (tauri-utils caches the starting binary's path with it before main). 1.0.14 read in the weekly refresh of 2026-12-09 (its diff from 1.0.13: UEFI support, compiled only for *-unknown-uefi targets: link-section 0.19.4 becomes a dependency on UEFI, and an unsafe run_constructors, guarded by an atomic state, runs the collected constructors there; for every other target, generated constructors for reference statics (static X: &'static T = &...) now dereference twice, so the static's initializer runs before main as documented; tauri-utils' static is not a reference, so its code is unchanged; link-section 0.19.4 required; not code: docs, README, CHANGELOG, an example). Not covered by the imported audits at this version."
+notes = "Runtime on the phones, beneath Tauri (tauri-utils caches the starting binary's path with it before main). 1.0.15 read in the weekly refresh of 2026-12-24 (its diff from 1.0.14: link-section 0.19.5 required; no code change). Not covered by the imported audits at this version."
 
 [[exemptions.ctr]]
 version = "0.9.2"
@@ -350,9 +355,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (the phone shell's Tauri, spike C): CTR mode beneath aes-gcm 0.10.3, tauri-utils' AES-256-GCM for the isolation pattern (suites.md 3.1's tauri row); RustCrypto. Not covered by the imported audits at this version."
 
 [[exemptions.ctutils]]
-version = "0.4.8"
+version = "0.4.9"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): constant-time helpers beneath the RustCrypto crates; RustCrypto; 0.4.4 reviewed in the RUSTSEC-2026-0385 fix of 2026-10-23, 0.4.6 in the weekly refresh of 2026-11-02 (its diff from 0.4.4: the comparison macros move, with the same formulas, into a new public primitives module, which adds borrowing-subtraction, zero-count and carry helpers; optimization barriers on Thumb-1 alone; tests; still forbids unsafe code), and 0.4.8 in the weekly refresh of 2026-12-09 (its diff from 0.4.6: constant-time hardening for Thumb-1 and 32-bit RISC-V alone, which sends narrow less-than and non-zero tests through the word-sized constructors and black_box barriers on those targets; CtGt now calls CtLt, and CtLt for usize goes through the fixed-width types, the same overflowing subtraction on aarch64 and x86_64; CtNeg uses wrapping_neg, so negating a signed minimum returns it instead of overflowing; cmov 0.5.4 required; tests; still forbids unsafe code). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): constant-time helpers beneath the RustCrypto crates; RustCrypto. 0.4.9 read for core's weekly refresh of 2026-12-24 (its diff from 0.4.8: a CtIndex trait for constant-time table lookup, which asserts that the table fits the index type; no unsafe code). Not covered by the imported audits at this version."
 
 [[exemptions.curve25519-dalek]]
 version = "5.1.0"
@@ -510,9 +515,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.erased-serde]]
-version = "0.4.11"
+version = "0.4.12"
 criteria = "safe-to-deploy"
-notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
+notes = "Runtime on the phones, beneath Tauri. 0.4.12 read in the weekly refresh of 2026-12-24 (its diff from 0.4.11: a serializer or deserializer that is already erased is not wrapped again, so nesting uses less stack; the new unsafe code casts between types whose typeid was compared first; its build script is unchanged). Not covered by the imported audits at this version."
 
 [[exemptions.errno]]
 version = "0.3.15"
@@ -535,9 +540,9 @@ criteria = "safe-to-deploy"
 notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
 
 [[exemptions.find-msvc-tools]]
-version = "0.1.16"
+version = "0.1.18"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): build-time only, beneath cc; rust-lang. 0.1.16 read in the weekly refresh of 2026-12-09 (its diff from 0.1.15: Windows-only fixes: a null or empty BSTR converts to an empty string instead of building a slice from a null pointer, which was undefined behaviour; the Visual Studio setup-instance enumerator stops after an error or a null instance instead of looping forever; no new unsafe code outside tests; not code: tests with a mock COM enumerator, CHANGELOG). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): build-time only, beneath cc; rust-lang. 0.1.18 read for core's weekly refresh of 2026-12-24 (its diff from 0.1.16: Windows only: unwraps removed, bindings regenerated, registry iteration stops after an error). Not covered by the imported audits at this version."
 
 [[exemptions.flate2]]
 version = "1.1.11"
@@ -553,11 +558,6 @@ notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Window
 version = "1.2.3"
 criteria = "safe-to-deploy"
 notes = "URL-encoded form parsing beneath url 2.5.9 (a small change from 1.2.2, which the imported audits cover); rust-url, servo. Not covered by the imported audits at this version."
-
-[[exemptions.fs_extra]]
-version = "1.3.0"
-criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): build-time only, copying sources in aws-lc-sys's build script; webdesus. Not covered by the imported audits at this version."
 
 [[exemptions.futures-lite]]
 version = "2.7.0"
@@ -618,6 +618,11 @@ notes = "Phase 0 exemption (the phone shell's Tauri, spike C): fixed arrays bene
 version = "0.2.2"
 criteria = "safe-to-deploy"
 notes = "Base of an imported delta audit: the version in Cargo.lock is certified by an imported audit of the change from this version, which starts here. Not itself in the build."
+
+[[exemptions.getrandom]]
+version = "0.4.4"
+criteria = "safe-to-deploy"
+notes = "Phase 0 exemption (licketysync-keys, licketysync-net, spike A): the system generator; rust-random. 0.4.4 read for core's weekly refresh of 2026-12-24 (its diff from 0.4.3: On Linux only the spelling of INT_MAX changes. macOS moves from getentropy to CCRandomGenerateBytes and Redox to the getrandom backend; the error constants are in one place; r-efi moves to 7 for UEFI. The new unsafe code is those system calls. No build script change that affects this project's targets). Not covered by the imported audits at this version."
 
 [[exemptions.ghash]]
 version = "0.5.1"
@@ -680,9 +685,9 @@ criteria = "safe-to-deploy"
 notes = "Hash tables beneath hashlink, libp2p-swarm's LRU map (licketysync-net): runtime on the phones; and beneath indexmap (plist in tauri-utils' build, toml_edit in proc-macro-crate): build-time; rust-lang. 0.17.2 read in the weekly refresh of 2026-12-09 (its diff from 0.17.1: an empty table that never allocated now drops its allocator instead of leaking it, by moving it out of a ManuallyDrop with ptr::read (the one new unsafe block); ProbeSeq::move_next uses wrapping arithmetic; ptr::without_provenance_mut and addr replace the crate's invalid_mut shim and usize casts; a cfg_select! shim replaces the internal cfg_if!; a debug assertion that a bucket mask is never usize::MAX; std::hash::RandomState replaces its old path; more impls generic over the allocator; size_of and align_of from the prelude; no new dependency or build script; not code: CHANGELOG, tests, benches, lints and the josh-sync files). Not covered by the imported audits at this version."
 
 [[exemptions.hashlink]]
-version = "0.12.2"
+version = "0.12.3"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): an LRU map beneath libp2p-swarm. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): an LRU map beneath libp2p-swarm. 0.12.3 read for core's weekly refresh of 2026-12-24 (its diff from 0.12.2: a deserialized map preallocates at most 1 MiB). Not covered by the imported audits at this version."
 
 [[exemptions.hermit-abi]]
 version = "0.5.3"
@@ -730,19 +735,19 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.hybrid-array]]
-version = "0.4.15"
+version = "0.4.16"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys): fixed-size array types beneath the RustCrypto crates; RustCrypto. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys): fixed-size array types beneath the RustCrypto crates; RustCrypto. 0.4.16 read for core's weekly refresh of 2026-12-24 (its diff from 0.4.15: new sizes, a const assume_init, and mem::forget after transmute_copy in place of a wrapper). Not covered by the imported audits at this version."
 
 [[exemptions.hyper]]
-version = "1.13.0"
+version = "1.13.1"
 criteria = "safe-to-deploy"
-notes = "Compiled for the phones, not linked: beneath reqwest, which Tauri uses only for its development-server proxy, code that custom-protocol compiles out (mobile/Cargo.toml). 1.13.0 read in the weekly refresh of 2026-12-09 (its diff from 1.12.0: the HTTP/1 chunked decoder rejects a bare LF in trailer lines, a request-smuggling hardening with tests, and reads single bytes through a new read_byte; the HTTP/1 client drops Content-Length from a response's headers when Transfer-Encoding is present, and may now chunk HTTP/2-version requests; an HTTP/1 body that ends short of its Content-Length now fails with a body-write error where it closed silently; a 101 response no longer gets a keep-alive close option; the client dispatch channel seeds one want up front in place of its buffered-once flag, and the HTTP/1 and HTTP/2 client tasks drain the request channel on close so a pending request's callback is not stranded; HTTP/2 client: HEAD responses get a zero content length, a connection error is sent to the in-flight request's callback, and every Connection header is stripped, not only the first; the HTTP/2 server keeps serving after resetting a CONNECT request with a body, where it ended the connection; executor getters on the HTTP/2 builders; a no-op span guard when tracing is off; clippy pattern rewrites; no new unsafe code, dependency or build script; not code: tests, benches, lints and the pretty_env_logger dev-dependency to 0.6). Not covered by the imported audits at this version."
+notes = "Compiled for the phones, not linked: beneath reqwest, which Tauri uses only for its development-server proxy, code that custom-protocol compiles out (mobile/Cargo.toml). 1.13.1 read in the weekly refresh of 2026-12-24 (its diff from 1.13.0: an HTTP/2 body reset with NO_ERROR is an error where it ended the body; the HTTP/1 server writes 100 Continue after a response already queued, and drops a pending upgrade when the response refuses it, and keeps and resets its header-read timer where it dropped it after each request head; h2 0.4.16 required; no unsafe code, new dependency or build script). Not covered by the imported audits at this version."
 
 [[exemptions.hyper-util]]
-version = "0.1.21"
+version = "0.1.22"
 criteria = "safe-to-deploy"
-notes = "Compiled for the phones, not linked: beneath reqwest, which Tauri uses only for its development-server proxy, code that custom-protocol compiles out (mobile/Cargo.toml). Not covered by the imported audits at this version."
+notes = "Compiled for the phones, not linked: beneath reqwest, which Tauri uses only for its development-server proxy, code that custom-protocol compiles out (mobile/Cargo.toml). 0.1.22 read in the weekly refresh of 2026-12-24, its client code only (its diff from 0.1.21: private modules move; the connector gains SO_LINGER and always filters addresses by the local address's family; a proxied http URL without a port means port 80; a stale call no longer cancels or clears a newer connection in the singleton pool; WebAssembly and Fuchsia cfgs; sync_wrapper and slab as dependencies; the unsafe code in the macOS proxy settings only moves file; not read: the Windows proxy settings, the server, the Tokio executors, tests). Not covered by the imported audits at this version."
 
 [[exemptions.iana-time-zone]]
 version = "0.1.65"
@@ -810,9 +815,9 @@ criteria = "safe-to-deploy"
 notes = "Base of an imported delta audit: the version in Cargo.lock is certified by an imported audit of the change from this version, which starts here. Not itself in the build."
 
 [[exemptions.indexmap]]
-version = "2.14.2"
+version = "2.15.0"
 criteria = "safe-to-deploy"
-notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
+notes = "Runtime on the phones, beneath Tauri. 2.15.0 read in the weekly refresh of 2026-12-24 (its diff from 2.14.2: select_nth_unstable methods, which rebuild the index table after reordering; index checks with the panic out of line; branch-free index shifting; no unsafe code, dependency or build script). Not covered by the imported audits at this version."
 
 [[exemptions.infer]]
 version = "0.22.0"
@@ -855,9 +860,9 @@ criteria = "safe-to-deploy"
 notes = "Locked only, as serde_with's optional dependency (its jiff_0_2 feature), beneath tauri-utils, and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 0.2.46 read in the weekly refresh of 2026-12-09 (its diff from 0.2.40: bug fixes for TZif transition lookups before the Unix epoch, panics in Span::total and Span::checked_add, zero span multiplication, ISO week numbers, Timestamp boundaries and checked_add_seconds across the epoch; ECMAScript primary time zone identifiers; a public reset_system_time_zone_cache; const Weekday methods; faster strptime; TimeZone equality now also compares TZif names, where the existing unsafe tag accessors are only moved into let bindings with the same safety comments; no new unsafe code, dependency or build script; not code: CHANGELOG, README, docs). Not covered by the imported audits at this version."
 
 [[exemptions.jiff]]
-version = "1.1.0"
+version = "1.1.1"
 criteria = "safe-to-deploy"
-notes = "Locked only, as serde_with's optional dependency (its jiff_1 feature, new in serde_with 3.25.0, beside jiff_0_2), beneath tauri-utils, and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.1.0 read in the weekly refresh of 2026-12-09 (its diff from 0.2.46: the 1.0 API, with Zoned renamed ZonedDateTime, Timestamp subtraction returning SignedDuration, fallible SystemTime conversions and Offset::saturating_add, a sealed ToSpan and core::error::Error; Rust 2024 edition and MSRV 1.85, so extern blocks for the Android, Emscripten and Windows bindings become unsafe extern with the same functions, and a strict-provenance polyfill with pointer transmutes is removed in favour of core's APIs; Unix localtime now resolved through chained symlinks; a new TimeZone::try_system_with_custom_tz; many date, span, rounding and POSIX DST fixes, including panics and a TimeZone::following infinite loop on TZif data without a POSIX footer; no new unsafe code, dependency or build script; not code: CHANGELOG, COMPARE, DESIGN, PLATFORM, README, docs). Not covered by the imported audits at this version."
+notes = "Locked only, as serde_with's optional dependency (its jiff_1 feature, new in serde_with 3.25.0, beside jiff_0_2), beneath tauri-utils, and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi. 1.1.1 moved without its diff being read in the weekly refresh of 2026-12-24: it is never built. Not covered by the imported audits at this version."
 
 [[exemptions.jiff-core]]
 version = "0.1.8"
@@ -865,9 +870,9 @@ criteria = "safe-to-deploy"
 notes = "Locked only, beneath jiff, serde_with's optional dependency (its jiff_0_2 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 0.1.8 read in the weekly refresh of 2026-12-09 (its diff from 0.1.3: ArrayStr::new now returns None when its capacity exceeds 255 bytes, where it had a debug assertion, which fixes jiff issue 707, an unsound API; fixes to TZif transition lookups for negative timestamps with nanoseconds, POSIX TZ parsing (a new is_missing_dst_transition_rule predicate) and Timestamp and civil date boundaries; no new unsafe code, dependency or build script). Not covered by the imported audits at this version."
 
 [[exemptions.jiff-core]]
-version = "1.1.0"
+version = "1.1.1"
 criteria = "safe-to-deploy"
-notes = "Locked only, beneath jiff 1.1.0, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.1.0 read in the weekly refresh of 2026-12-09 (its diff from 0.1.8: Rust 2024 edition and MSRV 1.85, which shortens const helpers that worked around older compilers; track_caller on panicking routines; POSIX TZ fixes for all-year DST, transitions whose local time falls in the adjacent UTC year and folds that cross 1 January, with matching TZif parser and query changes; no new unsafe code, dependency or build script). Not covered by the imported audits at this version."
+notes = "Locked only, beneath jiff 1.1.1, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi. 1.1.1 moved without its diff being read in the weekly refresh of 2026-12-24: it is never built. Not covered by the imported audits at this version."
 
 [[exemptions.jiff-static]]
 version = "0.2.46"
@@ -875,9 +880,9 @@ criteria = "safe-to-deploy"
 notes = "Locked only, beneath jiff, serde_with's optional dependency (its jiff_0_2 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 0.2.46 read in the weekly refresh of 2026-12-09 (its diff from 0.2.40: the manifest alone, the version and its requirements of jiff-core 0.1.8 and jiff-tzdb 0.1.10; no code changes). Not covered by the imported audits at this version."
 
 [[exemptions.jiff-static]]
-version = "1.1.0"
+version = "1.1.1"
 criteria = "safe-to-deploy"
-notes = "Locked only, beneath jiff 1.1.0, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.1.0 read in the weekly refresh of 2026-12-09 (its diff from 0.2.46: the manifest moves to Rust 2024 edition, MSRV 1.85, jiff-core 1.1.0, jiff-tzdb 1.0.0 and syn 3, and one import line in the proc macro is reordered; no other code changes). Not covered by the imported audits at this version."
+notes = "Locked only, beneath jiff 1.1.1, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi. 1.1.1 moved without its diff being read in the weekly refresh of 2026-12-24: it is never built. Not covered by the imported audits at this version."
 
 [[exemptions.jiff-tzdb]]
 version = "0.1.10"
@@ -887,7 +892,7 @@ notes = "Locked only, beneath jiff, serde_with's optional dependency (its jiff_0
 [[exemptions.jiff-tzdb]]
 version = "1.0.0"
 criteria = "safe-to-deploy"
-notes = "Locked only, beneath jiff 1.1.0, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.0.0 read in the weekly refresh of 2026-12-09 (its diff from 0.1.10: VERSION becomes a required str instead of an Option, still 2026f; Rust 2024 edition and MSRV 1.85; the bundled database and its offset table are unchanged). Not covered by the imported audits at this version."
+notes = "Locked only, beneath jiff 1.1.1, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.0.0 read in the weekly refresh of 2026-12-09 (its diff from 0.1.10: VERSION becomes a required str instead of an Option, still 2026f; Rust 2024 edition and MSRV 1.85; the bundled database and its offset table are unchanged). Not covered by the imported audits at this version."
 
 [[exemptions.jiff-tzdb-platform]]
 version = "0.1.3"
@@ -897,7 +902,7 @@ notes = "Locked only, beneath jiff, serde_with's optional dependency, and never 
 [[exemptions.jiff-tzdb-platform]]
 version = "1.0.0"
 criteria = "safe-to-deploy"
-notes = "Locked only, beneath jiff 1.1.0, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.0.0 read in the weekly refresh of 2026-12-09: a 21-line no_std crate that only re-exports jiff-tzdb 1.0.0, its sole dependency, so that jiff can bundle the database on platforms without a system copy; no unsafe code, build script, FFI or I/O. Not covered by the imported audits at this version."
+notes = "Locked only, beneath jiff 1.1.1, serde_with's optional dependency (its jiff_1 feature), and never built for any target (cargo tree finds it for none, with --target all and all features); BurntSushi; 1.0.0 read in the weekly refresh of 2026-12-09: a 21-line no_std crate that only re-exports jiff-tzdb 1.0.0, its sole dependency, so that jiff can bundle the database on platforms without a system copy; no unsafe code, build script, FFI or I/O. Not covered by the imported audits at this version."
 
 [[exemptions.jni]]
 version = "0.21.1"
@@ -920,9 +925,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.jobserver]]
-version = "0.1.35"
+version = "0.1.36"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): build-time only, the make jobserver beneath cc (aws-lc-sys's and ring's builds); rust-lang. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): build-time only, the make jobserver beneath cc (aws-lc-sys's and ring's builds); rust-lang. 0.1.36 read for core's weekly refresh of 2026-12-24 (its diff from 0.1.35: a configured command keeps the pipe's descriptors alive, the pre_exec hook is set only for pipes it created, the wasm helper shuts down). Not covered by the imported audits at this version."
 
 [[exemptions.js-sys]]
 version = "0.3.85"
@@ -1005,9 +1010,9 @@ criteria = "safe-to-deploy"
 notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
 
 [[exemptions.link-section]]
-version = "0.19.4"
+version = "0.19.5"
 criteria = "safe-to-deploy"
-notes = "Locked only, beneath ctor 1.0.14, which depends on it only for UEFI targets (and for its priority feature, which is off), and never built for the app's targets (cargo tree finds it only with --target all); mmastrac (ctor's author). 0.19.4 read in the weekly refresh of 2026-12-09: link-time initialized slices, which collect items into a named linker section and read them back as a slice between the section's start and end symbols, with per-platform modules for ELF, Apple, Windows (marker sections, now also used for UEFI, which 0.19.4 adds) and WASM; about 5,300 lines of Rust with unsafe code for the section bounds (extern statics, raw-pointer slices, global_asm for section symbols, Send and Sync impls on its section types); no build script, no I/O or network; with default features off, as ctor takes it, no dependencies (the proc_macro feature would add linktime-proc-macro). Not covered by the imported audits at this version."
+notes = "Locked only, beneath ctor 1.0.15, which depends on it only for UEFI targets (and for its priority feature, which is off), and never built for the app's targets (cargo tree finds it only with --target all); mmastrac (ctor's author). 0.19.5 read in the weekly refresh of 2026-12-24 (its diff from 0.19.4: on ELF, module assembly emits an empty retained section beside the weak bounds symbols, so that a section with no items links under linker-plugin LTO). Not covered by the imported audits at this version."
 
 [[exemptions.linux-raw-sys]]
 version = "0.12.1"
@@ -1040,9 +1045,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): a proc macro beneath base256emoji. Not covered by the imported audits at this version."
 
 [[exemptions.memchr]]
-version = "2.8.3"
+version = "2.8.4"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): byte search beneath nom (x509-parser), futures-util and sysinfo (licketysync-net; sysinfo not on iOS), and on Tauri's side beneath serde_json, tauri-utils, regex with its aho-corasick and regex-automata, plist's quick-xml and, on Android, jni's combine (runtime on the phones; build-time beneath tauri-build and tauri-codegen), and embed-resource (build-time only, beneath tauri-winres, beneath tauri-build); beneath glib too, in Tauri's Linux desktop back end, which is never built (winnow's optional dependency on it is never turned on); BurntSushi. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): byte search beneath nom (x509-parser), futures-util and sysinfo (licketysync-net; sysinfo not on iOS), and on Tauri's side beneath serde_json, tauri-utils, regex with its aho-corasick and regex-automata, plist's quick-xml and, on Android, jni's combine (runtime on the phones; build-time beneath tauri-build and tauri-codegen), and embed-resource (build-time only, beneath tauri-winres, beneath tauri-build); beneath glib too, in Tauri's Linux desktop back end, which is never built (winnow's optional dependency on it is never turned on); BurntSushi. 2.8.4 read for core's weekly refresh of 2026-12-24 (its diff from 2.8.3: the Vector trait split in two and the x86_64 modules gated on sse2; the search code is otherwise unchanged). Not covered by the imported audits at this version."
 
 [[exemptions.memoffset]]
 version = "0.9.1"
@@ -1070,9 +1075,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.mio]]
-version = "1.2.5"
+version = "1.2.6"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): non-blocking I/O beneath tokio; tokio-rs. 1.2.5 read in the weekly refresh of 2026-12-09 (its diff from 1.2.4: a rewrite of the Windows NamedPipe with vectored I/O and reads sized like the caller's buffer, whose unsafe code is overlapped Win32 calls, Windows only and not compiled for the phones; wasm32-unknown-emscripten support, cfg lines that leave out Unix datagram sockets and socketpair there; the kqueue Waker's events marked readable on NetBSD, OpenBSD and DragonFly; small Windows type cleanups; the libc floor raised to 0.2.190; nothing changes for Linux, Android or iOS beyond that floor; no new dependency or build script; not code: CHANGELOG). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): non-blocking I/O beneath tokio; tokio-rs. 1.2.6 read for core's weekly refresh of 2026-12-24 (its diff from 1.2.5: QNX cfgs; the length of an abstract Unix socket address, off by one, is fixed, and address lengths are clamped). Not covered by the imported audits at this version."
 
 [[exemptions.muda]]
 version = "0.20.0"
@@ -1320,9 +1325,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.polling]]
-version = "3.11.0"
+version = "3.12.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): epoll/kqueue/IOCP beneath async-io; smol-rs. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): epoll/kqueue/IOCP beneath async-io; smol-rs. 3.12.0 read for core's weekly refresh of 2026-12-24 (its diff from 3.11.0: the timerfd is armed only with a timeout, a notify race is tolerated, deleting an unknown source on IOCP or a port returns NotFound; windows-sys 0.101). Not covered by the imported audits at this version."
 
 [[exemptions.poly1305]]
 version = "0.9.1"
@@ -1405,14 +1410,14 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (the phone shell's Tauri, spike C): UEFI bindings beneath getrandom 0.3.4, which tauri and tauri-utils use (UEFI targets with getrandom's efi_rng backend only; never built here). Not covered by the imported audits at this version."
 
 [[exemptions.r-efi]]
-version = "6.0.0"
+version = "7.2.0"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): UEFI bindings beneath getrandom (UEFI targets only; never built here). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): UEFI bindings beneath getrandom (UEFI targets only; never built here). 7.2.0 read for core's weekly refresh of 2026-12-24 (its diff from 6.0.0: constants, a Status description and new protocol tables, of which the protocol modules were not read). Not covered by the imported audits at this version."
 
 [[exemptions.rand]]
-version = "0.10.4"
+version = "0.10.5"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): random numbers beneath libp2p-core, libp2p-swarm, libp2p-quic and quinn-proto; runtime on the phones; rust-random. 0.10.4 read in the weekly refresh of 2026-12-09 (its diff from 0.10.3, the last version the imported audits certify: UniformDuration's derived serde Deserialize is replaced by one that rejects sampler states new_inclusive cannot make, which could make sample panic or loop (serde feature only, not enabled here), and its Large mode holds a UniformInt<u64> in place of a Uniform<u64>; StdRng names ChaCha12Rng directly, the same generator; no unsafe code, dependency or build-script change; not code: CHANGELOG, docs on reseeding after fork and snapshot, tests). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): random numbers beneath libp2p-core, libp2p-swarm, libp2p-quic and quinn-proto; runtime on the phones; rust-random. 0.10.5 read for core's weekly refresh of 2026-12-24 (its diff from 0.10.4: WeightedIndex::update_weights reports an overflow as an error, sample_weighted clamps the amount, and index sampling uses another hasher in place of SipHash; StdRng and the generators are unchanged; docs. No unsafe code, I/O, build script or new dependency). Not covered by the imported audits at this version."
 
 [[exemptions.rand_pcg]]
 version = "0.10.3"
@@ -1475,9 +1480,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): Linux route netlink beneath if-watch; rust-netlink. Not covered by the imported audits at this version."
 
 [[exemptions.rustc-hash]]
-version = "2.1.3"
+version = "2.1.5"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): a non-cryptographic hasher inside quinn and quinn-proto; rust-lang. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): a non-cryptographic hasher inside quinn and quinn-proto; rust-lang. 2.1.5 read for core's weekly refresh of 2026-12-24 (its diff from 2.1.3: the finish step on 32-bit targets, and chunks_exact). Not covered by the imported audits at this version."
 
 [[exemptions.rusticata-macros]]
 version = "4.1.0"
@@ -1490,9 +1495,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): POSIX system calls beneath async-io and polling; bytecodealliance, sunfishcode, whom the Mozilla set trusts. Not covered by the imported audits at this version."
 
 [[exemptions.rustls]]
-version = "0.23.47"
+version = "0.23.49"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): TLS 1.3 for QUIC and TCP on aws-lc-rs (suites.md 2.6 and 3.1), beneath libp2p-tls, futures-rustls, quinn and quinn-proto, with licketysync-net installing the provider (deny.toml wrappers); runtime on the phones; rustls. 0.23.47 read in the weekly refresh of 2026-12-09 (its diff from 0.23.46, the last version the imported audits certify: a write that would pass the traffic keys' confidentiality limit, which closes the connection, now fails with EncryptError where it reported the data as sent, and later writes fail too (TLS 1.2 only; TLS 1.3 updates its keys first); for QUIC, a client rejects a session ticket whose max_early_data_size is anything but 2^32-1 (RFC 9001 section 4.6.1; 0 was accepted), a new read_hs_in_space takes the packet number space and fails with an unexpected_message alert when the space changes inside a handshake message (read_hs, which quinn-proto 0.11.19 still calls, is deprecated in its favour), and a new ServerConfig::check_quic, run when a QUIC server connection is made, now also requires a QUIC-capable TLS13_AES_128_GCM_SHA256 for Initial packets (core's provider keeps it, last); a TLS server's EndOfEarlyData must end on a handshake message boundary; no unsafe code, dependency or build-script change; not code: docs). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): TLS 1.3 for QUIC and TCP on aws-lc-rs (suites.md 2.6 and 3.1), beneath libp2p-tls, futures-rustls, quinn and quinn-proto, with licketysync-net installing the provider (deny.toml wrappers); runtime on the phones; rustls. 0.23.49 read for core's weekly refresh of 2026-12-24 (its diff from 0.23.47: The default key-exchange groups are X25519MLKEM768, secp384r1, X25519 and secp256r1, and prefer-post-quantum does nothing; a server picks by rank (post-quantum, then P-384, P-521 and X448, then the rest), the client's order counting only within a rank; a client's first handshake with a server name sends shares for its first post-quantum and its first classical group, later ones only for the group the last completed one used, through a replaceable selector; SECP384R1MLKEM1024 is added, not by default; QUIC's configuration checks are refactored, and a second ClientHello may drop its pre-shared keys; the default builders are deprecated. No new unsafe code, I/O, build script or dependency). Not covered by the imported audits at this version."
 
 [[exemptions.rustls-pki-types]]
 version = "1.16.0"
@@ -1550,9 +1555,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.serde]]
-version = "1.0.228"
+version = "1.0.230"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath multiaddr (licketysync-net), the phone shell's own status reply, and Tauri's crates (tauri, tauri-runtime, tauri-utils, serialize-to-javascript, url and others): runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay, whom the Mozilla set trusts. 1.0.228 read in the weekly refresh of 2026-12-09, when 1.0.229 was yanked (what 1.0.228 lacks relative to 1.0.229: serde_derive's minimum Rust in the build script's no_serde_derive check is 1.61, not 1.71; the in-place sequence visitors for collections take mut self and write through &mut self.0 rather than &mut *self.0, the same behaviour; the unstable feature turns on never_type itself rather than only under docsrs, and that feature is off; a clippy lint name and README links). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath multiaddr (licketysync-net), the phone shell's own status reply, and Tauri's crates (tauri, tauri-runtime, tauri-utils, serialize-to-javascript, url and others): runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay, whom the Mozilla set trusts. 1.0.230 read for core's weekly refresh of 2026-12-24 (its diff from 1.0.228: support for compilers older than 1.71 removed from code and build script, which still writes private.rs; no unsafe code). Not covered by the imported audits at this version."
 
 [[exemptions.serde-untagged]]
 version = "0.1.9"
@@ -1560,14 +1565,14 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.serde_core]]
-version = "1.0.228"
+version = "1.0.230"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath serde (see its exemption), and beneath serde_json, serde_with, semver, toml, uuid and others on Tauri's side: runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay. 1.0.228 read in the weekly refresh of 2026-12-09, when 1.0.229 was yanked (what 1.0.228 lacks relative to 1.0.229: the build script's no_serde_derive check uses Rust 1.61 rather than 1.71; the in-place sequence visitors for collections take mut self and write through &mut self.0 rather than &mut *self.0, the same behaviour; a clippy lint name). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A; the phone shell's Tauri, spike C): beneath serde (see its exemption), and beneath serde_json, serde_with, semver, toml, uuid and others on Tauri's side: runtime on the phones, and build-time beneath tauri-build and tauri-codegen; dtolnay. 1.0.230 read for core's weekly refresh of 2026-12-24 (its diff from 1.0.228: support for compilers older than 1.71 removed from code and build script, which still writes private.rs; no unsafe code). Not covered by the imported audits at this version."
 
 [[exemptions.serde_derive]]
-version = "1.0.228"
+version = "1.0.230"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time derive macro beneath serde_core; dtolnay. 1.0.228 read in the weekly refresh of 2026-12-09, when 1.0.229 was yanked (what 1.0.228 lacks relative to 1.0.229: the port from syn 2 to syn 3 and the minimum Rust of 1.71, so 1.0.228 parses with syn 2.0.81 or later, syn 2.0.119 in the lock, and has a minimum Rust of 1.61; loops and let-else that 1.0.229 rewrote from iterator chains and match; generated deserializers that match on Result explicitly where 1.0.228 uses the ? operator, with the same error and the same behaviour; a shared field_i helper for the __fieldN names; nothing else in the generated code). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time derive macro beneath serde_core; dtolnay. 1.0.230 read for core's weekly refresh of 2026-12-24 (its diff from 1.0.228: syn 3, iterator chains rewritten as loops, matches in place of ? in the generated code; no build script, no unsafe code). Not covered by the imported audits at this version."
 
 [[exemptions.serde_derive_internals]]
 version = "0.29.1"
@@ -1635,9 +1640,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.siphasher]]
-version = "1.0.4"
+version = "1.0.5"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): SipHash beneath fastbloom (quinn-proto's bloom filter, its retry-token replay check); jedisct1. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): SipHash beneath fastbloom (quinn-proto's bloom filter, its retry-token replay check); jedisct1. 1.0.5 read for core's weekly refresh of 2026-12-24 (its diff from 1.0.4: documents and packaging only). Not covered by the imported audits at this version."
 
 [[exemptions.slab]]
 version = "0.4.12"
@@ -1650,9 +1655,9 @@ criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): small vectors beneath libp2p-swarm, multistream-select, idna and parking_lot_core; servo. 1.16.6 read in the weekly refresh of 2026-12-09 (its diff from 1.16.4: a reformatting only, with the code identical once whitespace, trailing commas and import order are set aside; the manifest moves the repository to github.com/smallvec/smallvec, adds a homepage and packages with an exclude list in place of an include list; authors still The Servo Project Developers; no new dependency or build script; not code: README, .gitignore and the reformatted tests). Not covered by the imported audits at this version."
 
 [[exemptions.socket2]]
-version = "0.6.5"
+version = "0.6.7"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): socket options beneath tokio, libp2p-tcp, libp2p-quic and quinn; rust-lang. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): socket options beneath tokio, libp2p-tcp, libp2p-quic and quinn; rust-lang. 0.6.7 read for core's weekly refresh of 2026-12-24 (its diff from 0.6.5: a msg_name pointer now derived from a mutable one, Unix path length fixes, IUCV addresses, minimum-TTL options, exclusive address use on Windows, QNX cfgs). Not covered by the imported audits at this version."
 
 [[exemptions.softbuffer]]
 version = "0.4.8"
@@ -1707,7 +1712,12 @@ notes = "Phase 0 exemption (licketysync-keys): build-time only, proc-macro parsi
 [[exemptions.syn]]
 version = "3.0.10"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, proc-macro parsing (thiserror-impl, tokio-macros, futures-macro, displaydoc and pin-project-internal; on Tauri's side cssparser-macros, darling, serde_with_macros, serde_repr, jiff-static and others; serde_derive 1.0.228 uses syn 2 instead); dtolnay. 3.0.10 read in the weekly refresh of 2026-12-09 (its diff from 3.0.9: the printer's precedence fix-up no longer rescans the right-hand side of binary, range, cast and let expressions whose callers already know it would not consume, which avoids repeated scans of deeply nested expressions; the same results otherwise; no unsafe code; not code: tests, including 64-deep nesting cases, and the test comparison against rustc's AST). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-keys; licketysync-net, spike A, makes it a production dependency): build-time only, proc-macro parsing (thiserror-impl, tokio-macros, futures-macro, displaydoc, pin-project-internal, serde_derive and tracing-attributes; on Tauri's side cssparser-macros, darling, serde_with_macros, serde_repr, jiff-static and others); dtolnay. 3.0.10 read in the weekly refresh of 2026-12-09 (its diff from 3.0.9: the printer's precedence fix-up no longer rescans the right-hand side of binary, range, cast and let expressions whose callers already know it would not consume, which avoids repeated scans of deeply nested expressions; the same results otherwise; no unsafe code; not code: tests, including 64-deep nesting cases, and the test comparison against rustc's AST). Not covered by the imported audits at this version."
+
+[[exemptions.sync_wrapper]]
+version = "1.0.3"
+criteria = "safe-to-deploy"
+notes = "Compiled for the phones, not linked: beneath reqwest and tower, which Tauri uses only for its development-server proxy (hyper's note). 1.0.3 read in the weekly refresh of 2026-12-24 (its diff from 1.0.2, the last version the imported audits certify: must_use attributes and a normalised manifest). Not covered by the imported audits at this version."
 
 [[exemptions.synstructure]]
 version = "0.14.0"
@@ -1830,9 +1840,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.tokio]]
-version = "1.54.1"
+version = "1.54.2"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): the async runtime (the workspace's first: libp2p's tokio provider, quinn's runtime; tests and the example use it too); tokio-rs, Darksonn, whom the Mozilla set trusts. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): the async runtime (the workspace's first: libp2p's tokio provider, quinn's runtime; tests and the example use it too); tokio-rs, Darksonn, whom the Mozilla set trusts. 1.54.2 read for core's weekly refresh of 2026-12-24 (its diff from 1.54.1: io_uring driver cancellation fixes, the current-thread driver is put back if parking panics, drop guards for the join waker and reference counts). Not covered by the imported audits at this version."
 
 [[exemptions.tokio-macros]]
 version = "2.7.2"
@@ -1905,14 +1915,19 @@ criteria = "safe-to-deploy"
 notes = "Compiled for the phones, not linked: beneath reqwest, which Tauri uses only for its development-server proxy, code that custom-protocol compiles out (mobile/Cargo.toml). Not covered by the imported audits at this version."
 
 [[exemptions.tracing]]
-version = "0.1.44"
+version = "0.1.45"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): the logging facade of libp2p and quinn; tokio-rs. Nothing subscribes in phase 0; the daemon's subscriber redacts addresses (TM-6, phase 1). Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): the logging facade of libp2p and quinn; tokio-rs. Nothing subscribes in phase 0; the daemon's subscriber redacts addresses (TM-6, phase 1). 0.1.45 read for core's weekly refresh of 2026-12-24 (its diff from 0.1.44: the interest check moves from the macros into one function, a pinned accessor to a span and its inner value; no new unsafe code). Not covered by the imported audits at this version."
 
 [[exemptions.tracing-attributes]]
-version = "0.1.31"
+version = "0.1.32"
 criteria = "safe-to-deploy"
-notes = "Phase 0 exemption (licketysync-net, spike A): build-time proc macro of tracing; tokio-rs. Not covered by the imported audits at this version."
+notes = "Phase 0 exemption (licketysync-net, spike A): build-time proc macro of tracing; tokio-rs. 0.1.32 read for core's weekly refresh of 2026-12-24 (its diff from 0.1.31: syn 3 and corrected duplicate-argument checks; no unsafe code). Not covered by the imported audits at this version."
+
+[[exemptions.tracing-core]]
+version = "0.1.37"
+criteria = "safe-to-deploy"
+notes = "Phase 0 exemption (licketysync-net, spike A): the core of tracing; tokio-rs. 0.1.37 read for core's weekly refresh of 2026-12-24 (its diff from 0.1.36: once_cell and Lazy leave for const Mutex and RwLock; FieldSet::contains no longer accepts an index one past the end; the one new unsafe is a const transmute of a level filter to its usize representation. No I/O, build script or new dependency). Not covered by the imported audits at this version."
 
 [[exemptions.typeid]]
 version = "1.0.3"
@@ -1928,6 +1943,11 @@ notes = "Phase 0 exemption (licketysync-keys): type-level numbers beneath hybrid
 version = "1.0.27"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-keys): build-time only, beneath proc-macro2 and syn; dtolnay. Not covered by the imported audits at this version."
+
+[[exemptions.unicode-segmentation]]
+version = "1.14.0"
+criteria = "safe-to-deploy"
+notes = "Locked as tao's Windows-only dependency, beneath Tauri: never built for any target of the app. 1.14.0 read in the weekly refresh of 2026-12-24 (its diff from 1.13.3, the last version the imported audits certify: Unicode 18 and its Indic conjunct rule; the grapheme cursor returns an error for offsets out of range or inside a character, where it panicked; an ASCII fast path; no unsafe code, dependency or build script; word breaks treat pictographs that are letters as letters; the regenerated tables were not read). Not covered by the imported audits at this version."
 
 [[exemptions.universal-hash]]
 version = "0.6.1"
@@ -1960,9 +1980,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. 1.29.3 read in the weekly refresh of 2026-12-09 (its diff from 1.29.1: the atomic dependency is dropped, the v1 and v6 context counter using core's AtomicU16 or, without 16-bit atomics, a Cell; the serde visitors are shared: the bytes visitor accepts a sequence of exactly 16 elements, counting and rejecting extra ones, and the formatted adapters (braced, hyphenated, simple, URN) reject raw bytes instead of accepting them; ErrorKind::ParseOther carries its message, and a too-long last group reports its length from the parsed bounds; wasm cfgs widen from wasm32 to the wasm family; no new unsafe code, dependency or build script; not code: README and tests). Not covered by the imported audits at this version."
 
 [[exemptions.version-compare]]
-version = "0.2.1"
+version = "0.2.2"
 criteria = "safe-to-deploy"
-notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. Not covered by the imported audits at this version."
+notes = "Locked as part of Tauri's desktop back end (its Linux, macOS and Windows dependencies), which the app depends on for Android and iOS only: never built for any target; cargo tree finds it only with --target all. 0.2.2 read in the weekly refresh of 2026-12-24 (its diff from 0.2.1: splitting a number from the text after it works on multi-byte characters, in linear time, and respects max_depth). Not covered by the imported audits at this version."
 
 [[exemptions.version_check]]
 version = "0.9.5"
@@ -2109,6 +2129,11 @@ version = "0.59.3"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): Windows bindings (microsoft/windows-rs) beneath if-watch (in libp2p-tcp and libp2p-quic) and sysinfo (in libp2p-memory-connection-limits) (Windows only); kennykerr, whom the Mozilla set trusts. Not covered by the imported audits at this version."
 
+[[exemptions.windows-link]]
+version = "0.101.0"
+criteria = "safe-to-deploy"
+notes = "Phase 1 exemption (licketysync-net): the import macro beneath windows-sys 0.101 (Windows only; never built here); kennykerr. 0.101.0 read for core's weekly refresh of 2026-12-24 (its diff from 0.2.1: The link! macro also takes an import ordinal, checked at compile time to be from 1 to 65535, and declares a type alias of the function's signature beside it; edition 2024, so the blocks are unsafe extern. One macro, no other code, no build script or dependency). Not covered by the imported audits at this version."
+
 [[exemptions.windows-numerics]]
 version = "0.3.1"
 criteria = "safe-to-deploy"
@@ -2138,6 +2163,11 @@ notes = "Phase 0 exemption (licketysync-net, spike A): Windows bindings (microso
 version = "0.61.2"
 criteria = "safe-to-deploy"
 notes = "Phase 0 exemption (licketysync-net, spike A): Windows bindings (microsoft/windows-rs) beneath tokio, mio, socket2, quinn-udp, if-watch, rustix and errno (Windows only); kennykerr, whom the Mozilla set trusts. Not covered by the imported audits at this version."
+
+[[exemptions.windows-sys]]
+version = "0.101.0"
+criteria = "safe-to-deploy"
+notes = "Phase 1 exemption (licketysync-net): Windows bindings (microsoft/windows-rs) beneath polling and dirs-sys (Windows only; never built here); kennykerr, whom the Mozilla set trusts; generated declarations, not read. Not covered by the imported audits at this version."
 
 [[exemptions.windows-targets]]
 version = "0.42.2"
@@ -2325,9 +2355,9 @@ criteria = "safe-to-deploy"
 notes = "Runtime on the phones, beneath Tauri. Not covered by the imported audits at this version."
 
 [[exemptions.zlib-rs]]
-version = "0.6.9"
+version = "0.6.10"
 criteria = "safe-to-deploy"
-notes = "Locked only, as flate2's optional back end, which no enabled feature turns on (flate2, beneath png, builds with miniz_oxide), and never built for any target (cargo tree finds it for none, with --target all and all features). 0.6.9 read in the weekly refresh of 2026-12-09 (its diff from 0.6.8: fixes: the inflate bit reader shifts its buffer right, not left, when dropping to a byte boundary; a deflate bit-buffer write masks its value; the total_in, total_out and total counters wrap instead of overflowing; inflate takes an empty slice for a null or empty next_in; inflate's error message keeps the first error; the window keeps its size in a field set from window_bits; the safe Inflate and Deflate wrappers hold a raw z_stream instead of a stream holding a reference, which made the deallocation in end undefined behavior, and gain unsafe Send and Sync impls; set_level passes a dangling non-null output pointer during params; a 16-byte quick check before compare256 on aarch64; no_std unless the std feature; a new altivec feature flag; no new dependency or build script; not code: tests). Not covered by the imported audits at this version."
+notes = "Locked only, as flate2's optional back end, which no enabled feature turns on (flate2, beneath png, builds with miniz_oxide), and never built for any target (cargo tree finds it for none, with --target all and all features). 0.6.10 moved without its diff being read in the weekly refresh of 2026-12-24: it is never built. Not covered by the imported audits at this version."
 
 [[exemptions.zmij]]
 version = "1.0.23"
