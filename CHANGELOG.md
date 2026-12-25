@@ -53,6 +53,8 @@ what changed and why.
   its whole file list, which the four fixed files keep at 4 or more, so its "no workflow" guard
   never fired; it now checks the workflow glob alone, and a test shows the guard failing on a tree
   without workflows.
+- Docs: `SECURITY.md` says how to report a vulnerability privately and points to core's policy for the
+  rest, so that someone who finds a problem here need not look for the right repository first.
 - Docs: the README describes the phone shell as the foundation the shells proper (desktop in phase
   3, phones in phase 4) build on, not as a spike in progress.
 - CI: the fixes the first runs on main called for.
